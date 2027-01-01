@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>For 2027</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --wine: #5a1b2b;
+      --wine-deep: #2a0b13;
+      --cream: #f3ead8;
+      --paper: #ece1c8;
+      --ink: #2e1b1f;
+      --seal: #7e1a26;
+      --gold: #c9a76a;
+      --muted: rgba(243, 234, 216, 0.72);
+    }
+
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    html, body { margin: 0; min-height: 100%; }
+
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: radial-gradient(ellipse at 50% 15%, #6f2537 0%, var(--wine) 45%, var(--wine-deep) 100%);
+      background-color: var(--wine-deep);
+      color: var(--cream);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      overflow-x: hidden;
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    /* ---------- Screen 1: sealed envelope ---------- */
+    .intro {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 26px;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .intro.leave { opacity: 0; transform: translateY(-20px); }
+
+    .title {
+      margin: 0;
+      font-size: clamp(2rem, 8vw, 2.6rem);
+      font-weight: 400;
+      letter-spacing: 0.08em;
+    }
+
+    .envelope {
+      position: relative;
+      width: min(84vw, 380px);
+      aspect-ratio: 3 / 2;
+      padding: 0;
+      border: 0;
+      border-radius: 6px;
+      background: linear-gradient(160deg, #f7f0df, #e2d3b8);
+      box-shadow: 0 22px 44px rgba(0, 0, 0, 0.45), inset 0 0 0 1px rgba(120, 85, 55, 0.18);
+      cursor: pointer;
+      perspective: 900px;
+      transition: transform 0.3s ease;
+    }
+    .envelope:hover { transform: translateY(-3px); }
+    .envelope:focus-visible { outline: 2px solid var(--gold); outline-offset: 6px; }
+
+    .fold {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    .fold line {
+      stroke: rgba(110, 78, 50, 0.3);
+      stroke-width: 1;
+      vector-effect: non-scaling-stroke;
+    }
+
+    .flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 56%;
+      background: linear-gradient(180deg, #fbf6ea, #e9dbc1);
+      clip-path: polygon(0 0, 100% 0, 50% 100%);
+      transform-origin: 50% 0;
+      backface-visibility: hidden;
+      transition: transform 0.9s ease;
+    }
+
+    .seal {
+      position: absolute;
+      left: 50%;
+      top: 56%;
+      z-index: 2;
+      width: 74px;
+      height: 74px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle at 35% 30%, #b8323f, var(--seal) 60%, #4e0a13);
+      color: #f6dccb;
+      font-weight: 600;
+      font-size: 1.1rem;
+      letter-spacing: 0.06em;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.35), inset 0 -3px 6px rgba(0, 0, 0, 0.35);
+      transition: opacity 0.4s ease, transform 0.6s ease;
+    }
+
+    .envelope.open .flap { transform: rotateX(180deg); }
+    .envelope.open .seal { opacity: 0; transform: translate(-50%, -50%) scale(0.6); }
+
+    .hint {
+      margin: 0;
+      color: var(--muted);
+      font-style: italic;
+      font-size: 1.1rem;
+      letter-spacing: 0.03em;
+    }
+
+    /* ---------- Screen 2: the letter ---------- */
+    .letter {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+      animation: rise 0.9s ease both;
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(36px) rotate(-1deg); }
+      to   { opacity: 1; transform: translateY(0) rotate(0); }
+    }
+
+    .paper {
+      position: relative;
+      width: 100%;
+      padding: 32px 26px 36px;
+      border-radius: 4px;
+      background-color: var(--paper);
+      background-image:
+        linear-gradient(180deg, rgba(90, 60, 40, 0.07), rgba(90, 60, 40, 0) 22%, rgba(90, 60, 40, 0) 78%, rgba(90, 60, 40, 0.09)),
+        repeating-linear-gradient(0deg, rgba(120, 90, 60, 0.035) 0 1px, transparent 1px 3px);
+      color: var(--ink);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+      text-align: left;
+    }
+    .paper::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 70%;
+      height: 1px;
+      background: rgba(90, 60, 40, 0.08);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+      pointer-events: none;
+    }
+
+    .letter-text p {
+      margin: 0 0 0.9em;
+      font-family: "Caveat", "Segoe Script", "Bradley Hand", cursive;
+      font-size: clamp(1.35rem, 4.6vw, 1.7rem);
+      line-height: 1.45;
+    }
+    .letter-text p.current::after {
+      content: "|";
+      margin-left: 2px;
+      opacity: 0.6;
+      animation: blink 1s steps(2, start) infinite;
+    }
+    @keyframes blink { to { visibility: hidden; } }
+
+    .closing {
+      margin-top: 12px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.8s ease, transform 0.8s ease;
+    }
+    .closing.show { opacity: 1; transform: none; }
+
+    .heart {
+      display: block;
+      width: 74px;
+      height: 66px;
+      margin: 0 auto 6px;
+    }
+    .heart path {
+      fill: none;
+      stroke: var(--seal);
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-dasharray: 1;
+      stroke-dashoffset: 1;
+      transition: stroke-dashoffset 2.2s ease;
+    }
+    .closing.show .heart path { stroke-dashoffset: 0; }
+
+    .signoff {
+      margin: 0;
+      font-family: "Caveat", "Segoe Script", cursive;
+      font-size: 1.6rem;
+      color: var(--ink);
+    }
+
+    .controls {
+      display: flex;
+      gap: 28px;
+      justify-content: center;
+      font-size: 1.1rem;
+      letter-spacing: 0.04em;
+    }
+    .link-btn {
+      padding: 6px 2px;
+      border: 0;
+      border-bottom: 1px solid transparent;
+      background: none;
+      color: var(--cream);
+      font: inherit;
+      letter-spacing: inherit;
+      opacity: 0.85;
+      cursor: pointer;
+    }
+    .link-btn:hover,
+    .link-btn:focus-visible {
+      opacity: 1;
+      border-bottom-color: currentColor;
+      outline: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="stage">
+
+    <section class="intro" id="intro">
+      <h1 class="title">For 2027</h1>
+
+      <button class="envelope" id="envelope" type="button" aria-label="Open the letter">
+        <svg class="fold" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <line x1="0" y1="100" x2="50" y2="56"></line>
+          <line x1="100" y1="100" x2="50" y2="56"></line>
+        </svg>
+        <span class="flap"></span>
+        <span class="seal" aria-hidden="true">2027</span>
+      </button>
+
+      <p class="hint">For you, <span id="recipient"></span>. Tap the envelope to open it.</p>
+    </section>
+
+    <section class="letter" id="letter" hidden>
+      <article class="paper">
+        <div class="letter-text" id="letterText"></div>
+
+        <div class="closing" id="closing">
+          <svg class="heart" viewBox="0 0 100 90" aria-hidden="true">
+            <path pathLength="1" d="M50 85 C20 60 5 42 5 25 C5 10 17 3 30 3 C40 3 47 9 50 18 C53 9 60 3 70 3 C83 3 95 10 95 25 C95 42 80 60 50 85 Z"></path>
+          </svg>
+          <p class="signoff">Happy New Year 2027 ❤️✨</p>
+        </div>
+      </article>
+
+      <div class="controls">
+        <button class="link-btn" id="pauseBtn" type="button">Pause</button>
+        <button class="link-btn" id="readAllBtn" type="button">Read the full letter</button>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      // ===== Settings you can change =====
+      const RECIPIENT = "Dyna";     // name used in the greeting and on the envelope
+      const TYPE_SPEED = 28;        // milliseconds per letter (lower = faster)
+
+      // The letter, one entry per paragraph. Edit the text here.
+      const PARAGRAPHS = [
+        "Dear " + RECIPIENT + ",",
+        "Before this new year begins, I just want to take a moment to thank you for being such a wonderful person and a good friend.",
+        "I know I'm not always the easiest person to deal with. Sometimes I speak harshly, act a little cold, or fail to express my appreciation the way I should. But despite that, you've always treated me with kindness and care.",
+        "You've helped me through difficult times, supported me in so many ways, bought me food, and done countless thoughtful things for me. Even the little things haven't gone unnoticed. I may not always say it, but I genuinely appreciate everything you've done for me.",
+        "I'm sorry for the times I've treated you poorly or failed to show you the kindness you deserve. You have such a good heart, and I hope you never lose that beautiful part of yourself.",
+        "As we welcome 2027, I wish you nothing but happiness, good health, success, peace, and countless beautiful moments. May all your efforts pay off, may your dreams come true, and may you always be surrounded by people who appreciate and treat you as kindly as you treat others.",
+        "Thank you for being who you are. I'm truly grateful to have you as a friend. I hope 2027 will be a wonderful year for you. You deserve all the good things life has to offer.",
+        "May you receive the same kindness you always give to others, because someone with a heart like yours deserves nothing less."
+      ];
+
+      const $ = (id) => document.getElementById(id);
+      const intro = $("intro");
+      const letter = $("letter");
+      const envelope = $("envelope");
+      const letterText = $("letterText");
+      const closing = $("closing");
+      const pauseBtn = $("pauseBtn");
+      const readAllBtn = $("readAllBtn");
+
+      $("recipient").textContent = RECIPIENT;
+
+      // One <p> per paragraph. Text is revealed one character at a time.
+      const paraEls = PARAGRAPHS.map(function () {
+        const p = document.createElement("p");
+        letterText.appendChild(p);
+        return p;
+      });
+
+      let para = 0;      // index of the paragraph being typed
+      let char = 0;      // number of characters shown in that paragraph
+      let timer = null;
+      let paused = false;
+      let done = false;
+      let opened = false;
+
+      function setCaret() {
+        paraEls.forEach(function (p) { p.classList.remove("current"); });
+        if (!done && para < paraEls.length) paraEls[para].classList.add("current");
+      }
+
+      function step() {
+        timer = null;
+        if (paused || done) return;
+
+        const text = PARAGRAPHS[para];
+        if (char < text.length) {
+          char++;
+          paraEls[para].textContent = text.slice(0, char);
+          const last = text.charAt(char - 1);
+          // Small extra pause after punctuation, like a real pen.
+          const delay = ".,!?;:".indexOf(last) !== -1 ? TYPE_SPEED * 6 : TYPE_SPEED;
+          timer = setTimeout(step, delay);
+        } else {
+          para++;
+          char = 0;
+          if (para >= PARAGRAPHS.length) {
+            finish();
+            return;
+          }
+          setCaret();
+          timer = setTimeout(step, TYPE_SPEED * 12);
+        }
+      }
+
+      function finish() {
+        done = true;
+        para = PARAGRAPHS.length;
+        setCaret();
+        closing.classList.add("show");
+        readAllBtn.hidden = true;
+        pauseBtn.textContent = "Replay";
+      }
+
+      function readAll() {
+        clearTimeout(timer);
+        timer = null;
+        paused = false;
+        PARAGRAPHS.forEach(function (t, i) { paraEls[i].textContent = t; });
+        finish();
+      }
+
+      function replay() {
+        clearTimeout(timer);
+        timer = null;
+        paused = false;
+        done = false;
+        para = 0;
+        char = 0;
+        paraEls.forEach(function (p) { p.textContent = ""; });
+        closing.classList.remove("show");
+        readAllBtn.hidden = false;
+        pauseBtn.textContent = "Pause";
+        setCaret();
+        step();
+      }
+
+      function startLetter() {
+        letter.hidden = false;
+        setCaret();
+        step();
+      }
+
+      envelope.addEventListener("click", function () {
+        if (opened) return;
+        opened = true;
+        envelope.classList.add("open");
+        setTimeout(function () {
+          intro.classList.add("leave");
+          setTimeout(function () {
+            intro.hidden = true;
+            startLetter();
+          }, 600);
+        }, 1000);
+      });
+
+      pauseBtn.addEventListener("click", function () {
+        if (done) {
+          replay();
+          return;
+        }
+        paused = !paused;
+        if (paused) {
+          clearTimeout(timer);
+          timer = null;
+          pauseBtn.textContent = "Resume";
+        } else {
+          pauseBtn.textContent = "Pause";
+          step();
+        }
+      });
+
+      readAllBtn.addEventListener("click", readAll);
+    })();
+  </script>
+</body>
+</html>
